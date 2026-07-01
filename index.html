@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>종합건강검진 관리시스템 – 삼성탑내과</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-bg:   #1b3550;
+      --sidebar-dark: #122640;
+      --accent:       #2e7dd1;
+      --accent-lt:    #e8f3ff;
+      --accent-dk:    #1a5fa8;
+      --green:        #16a34a;
+      --green-lt:     #d1fae5;
+      --amber:        #d97706;
+      --red:          #dc2626;
+      --surface:      #f4f7fb;
+      --card:         #ffffff;
+      --border:       #e2eaf3;
+      --text:         #1a2d42;
+      --text-mid:     #3d5a78;
+      --text-sub:     #7a94ad;
+      --tab-active:   #1b3550;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ════════════════════════════
+       SIDEBAR
+    ════════════════════════════ */
+    .sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-logo a {
+      display: block;
+      text-decoration: none;
+    }
+    .sidebar-logo .logo-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .sidebar-logo .logo-sub {
+      font-size: 10px;
+      color: rgba(255,255,255,0.45);
+      margin-top: 2px;
+      letter-spacing: 1.5px;
+    }
+
+    .btn-new-patient {
+      margin: 12px 12px 0;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 0;
+      cursor: pointer;
+      width: calc(100% - 24px);
+      transition: background 0.15s;
+    }
+    .btn-new-patient:hover { background: #15803d; }
+
+    .search-wrap {
+      padding: 10px 12px;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 8px 12px;
+      outline: none;
+    }
+    .search-wrap input::placeholder { color: rgba(255,255,255,0.4); }
+    .search-wrap input:focus { border-color: rgba(255,255,255,0.35); }
+
+    .patient-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+    .patient-list::-webkit-scrollbar { width: 4px; }
+    .patient-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+    .list-month {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.4);
+      padding: 12px 16px 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .patient-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-radius: 10px;
+      margin: 1px 8px;
+      transition: background 0.12s;
+      position: relative;
+    }
+    .patient-item:hover { background: rgba(255,255,255,0.08); }
+    .patient-item.active { background: rgba(255,255,255,0.14); }
+
+    .patient-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+
+    .patient-info { flex: 1; min-width: 0; }
+    .patient-name {
+      font-size: 13px; font-weight: 600; color: #fff;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .badge-done {
+      font-size: 9.5px; font-weight: 700;
+      background: var(--green); color: #fff;
+      border-radius: 4px; padding: 1px 5px;
+    }
+    .patient-meta {
+      font-size: 11px; color: rgba(255,255,255,0.4);
+      margin-top: 1px;
+    }
+
+    .btn-edit-small {
+      background: rgba(255,255,255,0.12);
+      border: none; border-radius: 6px;
+      color: rgba(255,255,255,0.7);
+      padding: 5px 8px; font-size: 12px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .btn-edit-small:hover { background: rgba(255,255,255,0.2); }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 12px;
+    }
+    .sidebar-stats {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 8px;
+    }
+    .sidebar-stats span { color: rgba(255,255,255,0.65); }
+    .sync-status {
+      font-size: 11px; color: #4ade80;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .sync-dot {
+      width: 7px; height: 7px;
+      background: #4ade80; border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.4; }
+    }
+
+    .sidebar-nav {
+      display: flex; gap: 4px;
+      padding: 8px 12px 0;
+    }
+    .sidebar-nav button {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: none; border-radius: 8px;
+      color: rgba(255,255,255,0.65);
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      padding: 7px 0; cursor: pointer;
+      transition: background 0.12s;
+    }
+    .sidebar-nav button:hover { background: rgba(255,255,255,0.16); }
+
+    /* ════════════════════════════
+       MAIN AREA
+    ════════════════════════════ */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* top bar */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-size: 17px; font-weight: 700; color: var(--text);
+    }
+    .topbar-actions {
+      display: flex; gap: 8px; align-items: center;
+    }
+
+    .lang-select {
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; color: var(--text); background: #fff;
+      cursor: pointer; outline: none;
+    }
+
+    .btn-top {
+      display: flex; align-items: center; gap: 5px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      border: none; border-radius: 9px;
+      padding: 8px 14px; cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-top:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-top.primary   { background: var(--accent);  color: #fff; }
+    .btn-top.secondary { background: #f1f5f9; color: var(--text-mid); border: 1.5px solid var(--border); }
+    .btn-top.print     { background: #d97706; color: #fff; }
+    .btn-top.danger    { background: #fee2e2; color: var(--red); border: 1.5px solid #fecaca; }
+
+    /* patient header */
+    .patient-header {
+      background: var(--sidebar-bg);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+    .ph-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; color: #fff;
+      flex-shrink: 0;
+    }
+    .ph-name {
+      font-size: 22px; font-weight: 800; color: #fff; line-height: 1;
+    }
+    .ph-meta {
+      font-size: 12.5px; color: rgba(255,255,255,0.55);
+      margin-top: 5px;
+    }
+
+    /* patient info fields */
+    .patient-fields {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex; gap: 16px; flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .field-group {
+      display: flex; flex-direction: column; gap: 4px;
+      min-width: 110px;
+    }
+    .field-group.wide { min-width: 160px; }
+    .field-label {
+      font-size: 10px; font-weight: 700;
+      color: var(--text-sub); letter-spacing: 0.8px;
+    }
+    .field-input {
+      font-family: inherit; font-size: 13px; font-weight: 500;
+      color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 7px; padding: 7px 10px; background: var(--surface);
+      outline: none; width: 100%;
+    }
+    .field-input:focus { border-color: var(--accent); background: #fff; }
+    select.field-input { cursor: pointer; }
+
+    /* tabs */
+    .tab-bar {
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      padding: 0 28px;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      display: flex; align-items: center; gap: 5px;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      color: var(--text-sub); background: none; border: none;
+      padding: 13px 18px; cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--tab-active); border-bottom-color: var(--tab-active); }
+
+    /* content area */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 28px 40px;
+      background: var(--surface);
+    }
+    .content::-webkit-scrollbar { width: 6px; }
+    .content::-webkit-scrollbar-thumb { background: #c0d0e0; border-radius: 3px; }
+
+    /* tab panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* section card */
+    .section-card {
+      background: #fff;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .section-header {
+      background: var(--sidebar-bg);
+      color: #fff;
+      font-size: 14px; font-weight: 700;
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-header .icon { font-size: 16px; }
+
+    .section-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 180px;
+    }
+
+    .pane {
+      padding: 16px 18px;
+    }
+    .pane + .pane {
+      border-left: 1px solid var(--border);
+      background: #fafcff;
+    }
+
+    .pane-label {
+      font-size: 11px; font-weight: 700;
+      color: var(--text-sub); letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .pane-label .lang-badge {
+      font-size: 10.5px; font-weight: 700;
+      color: var(--accent); background: var(--accent-lt);
+      border-radius: 5px; padding: 2px 7px;
+    }
+
+    .findings-textarea {
+      width: 100%; resize: vertical;
+      min-height: 120px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px; line-height: 1.75;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px; padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .findings-textarea:focus { border-color: var(--accent); background: #fff; }
+    .findings-textarea::placeholder { color: #b0c4d8; font-family: 'Noto Sans KR', sans-serif; font-size: 12px; }
+
+    .ai-result {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 9px;
+      padding: 13px 15px;
+      font-size: 13px; line-height: 1.85;
+      color: var(--text);
+      min-height: 120px;
+      white-space: pre-wrap;
+      transition: opacity 0.3s;
+    }
+    .ai-result.empty {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      display: flex; align-items: center; justify-content: center;
+      font-style: italic;
+    }
+    .ai-result.loading {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .section-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+      background: #fff;
+    }
+
+    .btn-ai {
+      display: flex; align-items: center; gap: 5px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 8px;
+      padding: 8px 16px; cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-ai:hover { background: var(--accent-dk); }
+    .btn-ai:active { transform: scale(0.97); }
+    .btn-ai:disabled { background: #b0c8e8; cursor: not-allowed; }
+
+    .btn-reset {
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      background: #f1f5f9; color: var(--text-mid);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 7px 14px; cursor: pointer;
+    }
+    .btn-reset:hover { background: #e2eaf3; }
+
+    .checkbox-label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12.5px; color: var(--text-mid); cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-label input { accent-color: var(--accent); width: 14px; height: 14px; }
+
+    /* blood test table */
+    .blood-table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+    }
+    .blood-table th {
+      font-size: 11px; font-weight: 700; color: var(--text-sub);
+      text-align: left; padding: 8px 10px;
+      border-bottom: 2px solid var(--border);
+      background: var(--surface);
+    }
+    .blood-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .blood-table tr:last-child td { border-bottom: none; }
+    .blood-table input[type="number"] {
+      width: 90px; font-family: inherit; font-size: 13px;
+      border: 1.5px solid var(--border); border-radius: 6px;
+      padding: 5px 8px; background: var(--surface); outline: none;
+      color: var(--text);
+    }
+    .blood-table input[type="number"]:focus { border-color: var(--accent); background: #fff; }
+
+    .status-badge {
+      font-size: 11px; font-weight: 700;
+      border-radius: 5px; padding: 3px 8px;
+      display: inline-block;
+    }
+    .status-normal  { background: #d1fae5; color: #065f46; }
+    .status-caution { background: #fef3c7; color: #92400e; }
+    .status-high    { background: #fee2e2; color: #991b1b; }
+    .status-low     { background: #ede9fe; color: #4c1d95; }
+    .status-empty   { background: #f1f5f9; color: var(--text-sub); }
+
+    /* spinner */
+    .spin-icon {
+      display: inline-block;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* toast */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: #1a2d42; color: #fff;
+      font-size: 13px; font-weight: 600;
+      padding: 12px 20px; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 100;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px;
+      padding: 32px; width: 440px; max-width: 95vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .modal h2 {
+      font-size: 17px; font-weight: 800; color: var(--text);
+      margin-bottom: 20px;
+    }
+    .modal .form-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 12px;
+    }
+    .modal .form-row.full { grid-template-columns: 1fr; }
+    .modal label { font-size: 11.5px; font-weight: 700; color: var(--text-sub); display: block; margin-bottom: 5px; }
+    .modal input, .modal select {
+      width: 100%; font-family: inherit; font-size: 13.5px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 9px 12px; outline: none; color: var(--text);
+      background: var(--surface);
+    }
+    .modal input:focus, .modal select:focus { border-color: var(--accent); background: #fff; }
+    .modal-btns {
+      display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end;
+    }
+    .btn-modal-cancel {
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      background: #f1f5f9; color: var(--text-mid);
+      border: 1.5px solid var(--border); border-radius: 9px;
+      padding: 9px 20px; cursor: pointer;
+    }
+    .btn-modal-ok {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      background: var(--green); color: #fff; border: none;
+      border-radius: 9px; padding: 9px 22px; cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .section-body { grid-template-columns: 1fr; }
+      .pane + .pane { border-left: none; border-top: 1px solid var(--border); }
+      .patient-fields { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <a href="../index.html" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQEBAQEBAQFBQQGBgYGBgkIBwcICQ0KCgoKCg0UDQ8NDQ8NFBIWEhESFhIgGRcXGSAlHx4fJS0pKS05NjlLS2T/2wBDAQQEBAQEBAQFBQQGBgYGBgkIBwcICQ0KCgoKCg0UDQ8NDQ8NFBIWEhESFhIgGRcXGSAlHx4fJS0pKS05NjlLS2T/wAARCACgAKADASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAAAAMEBgcCBQgBCf/EAEUQAAEDAwEEBQcHCwMFAAAAAAEAAgMEBREGBxIhMUFRYXGRExQicoGS0RcyU5OhssEVIyQzNERFVGKx0kJSVRYlQ3Ph/8QAHAEAAQUBAQEAAAAAAAAAAAAAAAMEBQYHAQgC/8QARhEAAQMDAwECBwoKCwAAAAAAAQACAwQFEQYSITFBUQcTImFzkrEWVXF0gZGhstHhIyUyNERFUlRiwRQVJDNCU2Ryo9Li/9oADAMBAAIRAxEAPwDv5CEIQhCEIQhCF4eXNCF4XYWHlY+mRviq61LdpXVUlOJS2OLALQcbx55KgNXcsA4cpemtEtQxjzJt3DIGM8KAq77FTSPYI920kE7schdB+Xi+kb4rHziH6VniFylW3UjP5w+KhldeXuLgyQ9+VLQ6Vkmx/asD/Z96r9ZruCkBzR7j2AScn6F2/wCc045zs94I86p/5iP3gvn3NVyOJJkcSenK176h5/1u8Sng0Xn9Zf8AH96jG+Ed7v1MQPTf+V9FG1MLjhsrHHsIKVDslfOOKsq6eVk0NTJFIw5a9ji1wI6iF1psz1zU320xMr5d+qgeYnyHm8AAhx7cHioq8acltUDZxUCWPcGu42kE9O08Kx2DVkV6qXUzqUwSbS5vlbgQOozgcq60LCN4e0EdKzVbVvQhCEIQhCEIQhCEIQhCEIQsJODSexZpOX5h7kIXPuqK/wAnda9u9yk/BVfeNSU1HlrpC6QjhG3i4/BSnWMNdNeL0+JpDGzljXdbsDOO5RjTmgqi4VJmma5xc7JLuJKtM92joKeniga18xiYXE/ktyPpKo9NY5rrVVU1Q90VMJ5A0Dhz8OI+QKGOqL3eH4hhMTCe8reUWh7vVYc8yHPXlXbLS6W0hE0V0rXT7uRTxjekPs6PatDUbUGwktt9ghY0cnTvLifY3GPFNIqXUF4G8eOcw9CXbGfIOEvU3LR2nHmJ5p2zDq1rfGy/KeSPlUSi2bVxAyCspNmtbg8D4Lbu2rajyS2lt7R1CJ34uSse1y/MP5222+Qeo9p+xyce5S9N8poZnzScpsPCDpmTySZcfxRcKF1Ozy4xZIY7wU10JYa61VWCHgOfvHPXyW/oNrVpnc1lzsb4QeBkgcJAO0tO6ceKtex1VgvEIqrbURzR5wS3gWnGcOB4gphXU17o4TDV/wBIEJcOHO3MyOnPIUxa6/TdznE1AaY1DWn8luyQA9eCAcKT0OfN2Z54T1JxtDWgBKKIViQhCEIQhCEIQhC8yOtCF6hCMoQhYPGWnuWeV5wQhQi56fjrZclg55Uf1FWw6RtYZSsb55UAtiyM7gHN5HZ0dqtRwHUue9ezuq7/AFLSctgYyNo9m8ftKlLNSMq69gkGWMG9wPbjsVf1NXTUFqldAS2WQiNjh1bnqR58Koq3y8s8k00jpHyOLnPcckk9JKYEKT1FOCDwWimgMZPDgtYglaWhowMDAA6LzhXUskMjnnLgTkk8nJ70wc1JFqdkJEtTsFNGuTUhWts1vT6CSWkDsCSbfx3gD8FVxClOjOF5j7gq3q0/iaT0rPar74PDnUkHoJfYuyaKTysLHdYTxay1H9Ej7gtlkLKwt9XqF5kdaMjrXUL1C8yOte5yhCb1NTDSwTTzSBkcbC57j0AKpq3ae5szhR2wOjB4OleQXduAOCluuXubpyuaDjeMY4dW+Fz+Wdiy3XeqLnaa2lo6KYQh0PjHvDQXHJIA5zgcK4abtFFXQTT1MZkw/a1uSAMDOeFYx2p3Afwmn99yw+VW4D+E0/vu+CrcsSZYqKNbal99H+oz7FaRp6yfuLfWd9qso7VriP4RT++74Lc6f2jTXa5MpamhigY5jiHNeSS4cccVS5YiJz6eVkrCQ5hyCE/t+t72ytpXVVe6SASt8a3a3lmeegSdVpq1PpZ2wUgZKWHxbtzuHdnUrreKdszC5pzwVE6vpSy8VEmOEuHDvAwVPNG3gVtKwOd6WMFNtZWp80ZmjblzeK9EWi4RQTRVDXh8UjB5Q5y085Cxa+2t9dSS0+NssbstB/aHGCqWli58FqainBB4KSHdfvY5g4cOkHtTGWLsWk09Q17WuY4FpGQQsYr6BzXSRyRlrhwQR0UMmhMZPDgmpCk9RTgg8FopoTGeXBTMMwcAO1Uqso30zyQPJ9iYEYT61XF9pq21LIxIQPmk4CbOCSLcLtTS09bCYqiMPYSDtyRyPgX3brlWWyobUUk5ilDSA4AHg8HrlXBT7Z7lTRtjFlpnADGTI74JU7cLp/wVL9Y74KlSEkQo73N2Q/oI9Z32qwjWupffR3qM+xXcduN0H8CpfrHfBYHbndP+CpfrXfBUiUm4L6GmrIf0Eeu77UqNZ6k983+oz7F1do/apQ6kn8zqaU0dWQSxu9vsfjnunAwexWtFI2RoIK4ItVS+iuNFUNcQY5muyO9di6SuhuFJE4nOQFQtS2umtlbG2nBayWPdtJzg5x2rVtF3qsvNumfVkOlhl2bwANwIB5A7VlrsZsdSOt0f3wqLLFe+txmyzjtZ98KkyzsXmLwnu236lH+iZ9Zy3HSjsUEvpj7AteWJMsWwLEm6NZ2JFag9a8sSZYn5YkixKtkSoen1ju81mq2yNyYyRvtH9wr7oa+jvdE1zHteHNXORYtjartW2ecS00nAn02H5rloWk9bSWgMpKwOlpM+SRy6LPd3jzKt3vT8dxLp4CGVGOR2P+HuPnUy1RpKZkjqqjJY8Z5cj2EKuXVgjk8jWR+QlBxk/MPcej2q+bLqi23yMQyERz44xu5+zrTK/aNo7lG9zY2nIW92e/NMTJ6KpZPA/nAOW/cVk150/DVOdFVwOimbwHgYd94VKSxZWqqKcOB4LfXHTd3sb3GDMsIP6p3EY7D0LVxzxVJLcFkg+dG7gR3da0C2Xunq8N3eLk/Yd/LvWU33S9XRNe4sEsP+Y0dB/EOxReeExnsTUhSeopw4HgtFPAYyeHBWqGYPAHaszrKN9M8kA7fYmDgki1OiEkW4ToFNWuTUhYEJwQkiF9hLtckgMOaR1rq3ZySaGH1QuVccR3rqnZz+ww+qFnGtvz2i9CfrLafBmfxZcvjI+qFK9ZjNomHaz7wVOFiubWA/7VKO1n3gqjLF5K8KjsagpPiTPruXoPTLsUUvpj7AmJYkyxPixJlizUPVmD0wLOxJlnYn5YkyxKtkSgeteY+xJFi2DmJMsSwkSoemADmkOBIIOQRzCmtm1vcbfuxVQNTCOkn0wO/p9qihj7Em5il7XerhaZhLR1T4j2gctd5iDwUhVUlJXR7KiFrx2HtHwHsV9UtdZ9QwZikY4kek08HN7woNqPQUNQHSwN3Xji0t4EFQCCaopJWzQSuje3k5pwVaWn9aNqSyluAa2Q8Gyf6Xd/UVs2m9fUd0dFT1obS1RIDXg/g3nzH/AAnzFUW7aalpGvlp8zQ4O5pGXNHn7wqYqqWutkhirIy5mcCXHL1vimM8AcOvK6YuthorrA4hjTkKkLxYJrRM5m6TCT6P9P8A8W32S+yNkZT1Lsg8MkJ5B7isV1RpOCWGWroog0tBMkI6Ed7R/JVzNAYyeHBNSFJ6inBBGFopoTGTw4LQoZg4AFYjWUbqd5IBLSfmTAtSTgnRCScMJ0CmzXJsRjHeF1Ns5/YYfVC5dc3+66i2c/sMPqhZ1rX89o/Qn6y23wYnNsuXxkfVCmGrBm2Sd7fvBVYWK4r7AZ6ORuM8FQt0v8Foe9lVRVJLTzja1wPiQvM3hJ0xebpcKOuoKV1QwU4ie1mNzSHE5wew5W6WK4U9PDJFLIGHfuBPQ5GFsyxJliiB2g2f+RuH1bP80mdoFoP7jcPq2f5LNho/VPvJU+qrALrQ/vTPnUvLEmWqJHX1oP7jX/Vs/wAlgde2j+Rr/q2/5JQaQ1R7yVPqr7F2oP3tnzqWFiTLFlQ1UVxo4KuJj2slbloeMOHHHHGU4LFAyNkglkikaWyRuLXtPUOBwQVIslD2tc05a4Ag94KYFiTLE/LEkWLokSwemBjSZYU/LEmWJZshGMFKh6nWlNSSsLaSpk3scGOPSOoqa3q1wXSjeQ0ElqoqSU0rTODgx+lnuV4aXr/P6CPJzlq9E6AvFRdbLid5dJSyeK3nq5oAIz5xnCzfUVHFS12Y2gNmbvLewEnlUNcaF1JUSwuHFp+xaGopw4HgrX1xb3U9S6qDCWbuCBzVMVOoqON7mGkq8j+hvxW8W+9UgpoPHVTGyBgDgTzkLBLzpeukrKoU9DI+IyEsLRxg88JjNAYzy4JqQlZr7RyA/olV7jfita65wk8KWox6o+KnIr/aiPKroh8qpNRozUMbz4u1TuaT2DonD24BXTuzn9hh9ULl2lbV3Oqiiip3sj3gXF3M+HJda6FoJKWihDhj0QqPqa401xrojTv3sij2l3QE5zxla3oOy11mtU4rY/FyTzbxHnJa0ADnHerEkjEjS09KhN30jSXAkuiBJ7FO0YVdV4VNO2a0RJPkW+C8+TWi+hb4K5cL1fO0LuSqZ+TWi+hb4LF2zWiDXHyLeXUroScnzHdyNoRkqg/MG279FaMNiy0D7UmWLe3VubhV+utYWLx9fX4vl5+PT/XK0mjfilpvRM9iYliSLE/LOxJlijmv86etemBYsC1PixIvDWAucQABkk8AAEq1xJAHJPYlA/Ci+ophT214z6U0jI2jrycn7Arj2ftd5jDn/aFzvPWnU1+gipcupKV+Gu6HuPN3d0BdUaUofNKKIEYO6F6Y0FZ5rRYoxUMLJqiQzPYerQQAAfPgLPr7WNrK0lhy2NoYD346rYXa0R3CNzXNzlV/Ns5o5Hl3kRx7FcKFdiMqFyqY+TWi+hb4L35NaL6FvgrmXi5tXclVjbtB0dI8OELeB6lYVJSMpmBrQBgJ5heroGFxCEIXUIQhCEIWEgy09yzXh5IQqZ1aKugmfUQU4lBOXNORnuKgcWs7WCW1kU9I8c99hc32FuV0BW/kqsfJTyVEXlGndcxxwc+3moVc9BUFZvFsbTnqVCumidKahlmmaxrJy8iSSmeAd4PO4cjOevGVK09zrqRrWkktwMB47PMoGzVGnJeV4ph2Odu/ewvX6i0+0ZN5o8f+1vxS1VsshcSWxLWHZS3P6v7FXHeCK1l2W3WrDc9CGH6U+Gop8f3EfzlMK7XWnaVp8lUPqn9DIWE59pwFB666X/VrxTRwGkoyeMTCS54/rd+AVs0ey2CNwL4+XWFIo6PTGnGgyzMkkb/4osPdn2cB7VO27RultMEVc8gdIzls1U8YaR+yOBn6UhJcrlcT4mJjiHcbIwefhWn0PouO3RMmmaGho3iTwAA61b1hvVuubKvzN29FTzeS8p0PIaCS3s4qi9Q6pr7tGaWBnmtH9E0+k/1z093JOdFXd1v36Pex5SYv8QB+CfUGrqa7XyGhom7oAx5fK4YLiBxtHYE6qtPyUNpkq6l+Jd7A2MdgJ7fOukAQ4L1MqCQywNcekJ6rqqyhCEIQhCEIQhCEIQhCEIQhYP8AmlZrxwyEFCqS+sLLlO4n9Ycha6Kqqof1c8jB1NcQpVqrTzrlG7dyHdBCoyr0LeWzOLKmfGf97lkd28GUtTdauuoL0+kE8jpCzYSWuccnBa4cZVhp721kEcUtMJNjQM56gfCFaX5WugHo1svtOf7pCS73kg/p0nswP7BVc3Rt+b+8T+8Vn/0hfvp5veKTb4P9SNGPdpU47vwn/dfYvFGDn+rIz8jfsU1qp66oBE1VNID0OeSPBaeSmzngo6/Rd8fzqJveKau0BeX86if33Ju/wYXGV26XUIkd3ujcT9Lk9i1NFEMNoto7g4D+S3stOGgudgADiTwAWr07Ux12oM053oo8MDxycQeJCZjZxcpDuySSuaeYc4kK1tG6I/JjmOczBCs+l9ECwVjquWuNRJsLGAM2NbnqepyUzuuoH3GnFOIdjNwLsnJOOiuO1giljB6lskhBH5ONrepLrQQq0hCEIQhCEIQv/9k=" alt="삼성탑내과 로고" style="height:38px; display:block; border-radius:8px; background:#fff; padding:3px 6px; flex-shrink:0;" />
+      <div>
+        <div class="logo-name">삼성탑내과</div>
+        <div class="logo-sub">종합건강검진 관리시스템</div>
+      </div>
+    </a>
+  </div>
+
+  <button class="btn-new-patient" onclick="openModal()">+ 새 검진 환자 등록</button>
+
+  <div class="search-wrap">
+    <input type="text" id="search-input" placeholder="🔍  환자 이름 검색..." oninput="filterPatients()" />
+  </div>
+
+  <div class="patient-list" id="patient-list"></div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-stats">총 <span id="total-count">0</span>명 · 올해 <span id="year-count">0</span>명</div>
+    <div class="sync-status"><div class="sync-dot"></div>실시간 동기화 중</div>
+
+    <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
+      <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.4); letter-spacing:0.8px; margin-bottom:6px;">🔑 API 키 설정</div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="password" id="api-key-input" placeholder="sk-ant-api03-..."
+          style="flex:1; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15);
+          border-radius:7px; color:#fff; font-family:inherit; font-size:11px; padding:7px 9px; outline:none; min-width:0;"
+          onfocus="this.type='text'" onblur="this.type='password'"
+          onkeydown="if(event.key==='Enter') saveApiKey()" />
+        <button onclick="saveApiKey()"
+          style="background:#16a34a; border:none; border-radius:7px; color:#fff;
+          font-family:inherit; font-size:11px; font-weight:700; padding:7px 10px; cursor:pointer; flex-shrink:0;">저장</button>
+      </div>
+      <div id="api-key-status" style="font-size:10.5px; margin-top:5px; color:rgba(255,200,100,0.8);">⚠️ 미설정 — AI변환 사용불가</div>
+    </div>
+
+    <div class="sidebar-nav" style="margin-top:8px;">
+      <button onclick="window.location.href='../index.html'">🏠 홈</button>
+      <button onclick="backupData()">💾 백업</button>
+      <button onclick="restoreData()">♻️ 복원</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">검진 결과</div>
+    <div class="topbar-actions">
+      <select class="lang-select" id="lang-select" onchange="setLang(this.value)">
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+      </select>
+      <button class="btn-top primary" onclick="convertAll()">⚡ 전체 AI 변환</button>
+      <button class="btn-top secondary" onclick="editPatient()">✏️ 수정</button>
+      <button class="btn-top print" onclick="printReport()">🖨️ 인쇄/PDF</button>
+      <button class="btn-top danger" onclick="deletePatient()">🗑</button>
+    </div>
+  </div>
+
+  <!-- Patient header -->
+  <div class="patient-header" id="patient-header">
+    <div class="ph-avatar" id="ph-avatar">?</div>
+    <div>
+      <div class="ph-name" id="ph-name">환자를 선택하세요</div>
+      <div class="ph-meta" id="ph-meta">좌측에서 환자를 선택하거나 새로 등록하세요</div>
+    </div>
+  </div>
+
+  <!-- Patient info fields -->
+  <div class="patient-fields" id="patient-fields-bar">
+    <div class="field-group wide">
+      <div class="field-label">성명 / NAME</div>
+      <input class="field-input" id="f-name" type="text" placeholder="홍길동" oninput="updateHeader()" />
+    </div>
+    <div class="field-group wide">
+      <div class="field-label">생년월일 / DOB</div>
+      <input class="field-input" id="f-birth" type="text" placeholder="19900101" maxlength="8" />
+    </div>
+    <div class="field-group wide">
+      <div class="field-label">성별 / SEX</div>
+      <select class="field-input" id="f-gender">
+        <option value="남 / M">남 / M</option>
+        <option value="여 / F">여 / F</option>
+      </select>
+    </div>
+    <div class="field-group wide">
+      <div class="field-label">검진일 / EXAM DATE</div>
+      <input class="field-input" id="f-date" type="date" />
+    </div>
+    <div class="field-group">
+      <div class="field-label">검진번호 / CHART NO.</div>
+      <input class="field-input" id="f-chart" type="text" placeholder="10001" />
+    </div>
+    <div class="field-group wide">
+      <div class="field-label">판독의 / PHYSICIAN</div>
+      <input class="field-input" id="f-physician" type="text" placeholder="담당의 이름" />
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="scope" onclick="switchTab('scope', this)">🔭 내시경</button>
+    <button class="tab-btn" data-tab="sono" onclick="switchTab('sono', this)">🍓 초음파</button>
+    <button class="tab-btn" data-tab="imaging" onclick="switchTab('imaging', this)">🫁 영상검사</button>
+    <button class="tab-btn" data-tab="blood" onclick="switchTab('blood', this)">🩸 혈액검사</button>
+    <button class="tab-btn" data-tab="summary" onclick="switchTab('summary', this)">📋 종합소견</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- ── 내시경 탭 ── -->
+    <div class="tab-panel active" id="tab-scope">
+
+      <!-- 위내시경 -->
+      <div class="section-card">
+        <div class="section-header"><span class="icon">🔭</span> 위내시경 (EGD)</div>
+        <div class="section-body">
+          <div class="pane">
+            <div class="pane-label">판독문 원문 (붙여넣기)</div>
+            <textarea class="findings-textarea" id="egd-raw" placeholder="예) E : Whitish discoloration on GE junction&#10;G : Hyperemic erosions on body&#10;D : Free"></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-label">AI 변환 결과 <span class="lang-badge" id="egd-lang-badge">한국어</span></div>
+            <div class="ai-result empty" id="egd-result">변환 결과가 여기에 나타납니다.</div>
+          </div>
+        </div>
+        <div class="section-footer">
+          <button class="btn-ai" onclick="convertSection('egd')">⚡ AI 변환</button>
+          <button class="btn-reset" onclick="resetSection('egd')">초기화</button>
+          <label class="checkbox-label">
+            <input type="checkbox" id="egd-hp" /> 헬리코박터 검사 시행
+          </label>
+        </div>
+      </div>
+
+      <!-- 대장내시경 -->
+      <div class="section-card">
+        <div class="section-header"><span class="icon">🔭</span> 대장내시경 (Colonoscopy)</div>
+        <div class="section-body">
+          <div class="pane">
+            <div class="pane-label">판독문 원문 (붙여넣기)</div>
+            <textarea class="findings-textarea" id="colo-raw" placeholder="예) Colon: 5mm tubular adenoma at sigmoid, removed by cold snare polypectomy. No other finding."></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-label">AI 변환 결과 <span class="lang-badge" id="colo-lang-badge">한국어</span></div>
+            <div class="ai-result empty" id="colo-result">변환 결과가 여기에 나타납니다.</div>
+          </div>
+        </div>
+        <div class="section-footer">
+          <button class="btn-ai" onclick="convertSection('colo')">⚡ AI 변환</button>
+          <button class="btn-reset" onclick="resetSection('colo')">초기화</button>
+          <label class="checkbox-label">
+            <input type="checkbox" id="colo-prep" /> 장정결 양호
+          </label>
+        </div>
+      </div>
+
+    </div><!-- /tab-scope -->
+
+    <!-- ── 초음파 탭 ── -->
+    <div class="tab-panel" id="tab-sono">
+      <div class="section-card">
+        <div class="section-header"><span class="icon">🍓</span> 복부 초음파 (Abdominal Sono)</div>
+        <div class="section-body">
+          <div class="pane">
+            <div class="pane-label">판독문 원문 (붙여넣기)</div>
+            <textarea class="findings-textarea" id="sono-raw" placeholder="예) Liver: mild fatty change&#10;GB: small polyp 4mm&#10;Spleen, Kidney, Pancreas: unremarkable"></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-label">AI 변환 결과 <span class="lang-badge" id="sono-lang-badge">한국어</span></div>
+            <div class="ai-result empty" id="sono-result">변환 결과가 여기에 나타납니다.</div>
+          </div>
+        </div>
+        <div class="section-footer">
+          <button class="btn-ai" onclick="convertSection('sono')">⚡ AI 변환</button>
+          <button class="btn-reset" onclick="resetSection('sono')">초기화</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-header"><span class="icon">🫀</span> 심장 초음파 (Echo) — 선택</div>
+        <div class="section-body">
+          <div class="pane">
+            <div class="pane-label">판독문 원문 (붙여넣기)</div>
+            <textarea class="findings-textarea" id="echo-raw" placeholder="예) EF 62%. No RWMA. Mild TR."></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-label">AI 변환 결과 <span class="lang-badge" id="echo-lang-badge">한국어</span></div>
+            <div class="ai-result empty" id="echo-result">변환 결과가 여기에 나타납니다.</div>
+          </div>
+        </div>
+        <div class="section-footer">
+          <button class="btn-ai" onclick="convertSection('echo')">⚡ AI 변환</button>
+          <button class="btn-reset" onclick="resetSection('echo')">초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 영상검사 탭 ── -->
+    <div class="tab-panel" id="tab-imaging">
+      <div class="section-card">
+        <div class="section-header"><span class="icon">🫁</span> 흉부 X-ray (CXR)</div>
+        <div class="section-body">
+          <div class="pane">
+            <div class="pane-label">판독문 원문 (붙여넣기)</div>
+            <textarea class="findings-textarea" id="cxr-raw" placeholder="예) No active lung lesion. CTR within normal limit. No cardiomegaly."></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-label">AI 변환 결과 <span class="lang-badge" id="cxr-lang-badge">한국어</span></div>
+            <div class="ai-result empty" id="cxr-result">변환 결과가 여기에 나타납니다.</div>
+          </div>
+        </div>
+        <div class="section-footer">
+          <button class="btn-ai" onclick="convertSection('cxr')">⚡ AI 변환</button>
+          <button class="btn-reset" onclick="resetSection('cxr')">초기화</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-header"><span class="icon">📷</span> CT / MRI — 선택</div>
+        <div class="section-body">
+          <div class="pane">
+            <div class="pane-label">판독문 원문 (붙여넣기)</div>
+            <textarea class="findings-textarea" id="ct-raw" placeholder="예) Low density nodule in right hepatic lobe, 8mm, Bosniak I cyst in right kidney."></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-label">AI 변환 결과 <span class="lang-badge" id="ct-lang-badge">한국어</span></div>
+            <div class="ai-result empty" id="ct-result">변환 결과가 여기에 나타납니다.</div>
+          </div>
+        </div>
+        <div class="section-footer">
+          <button class="btn-ai" onclick="convertSection('ct')">⚡ AI 변환</button>
+          <button class="btn-reset" onclick="resetSection('ct')">초기화</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ── 혈액검사 탭 ── -->
+    <div class="tab-panel" id="tab-blood">
+      <div class="section-card">
+        <div class="section-header"><span class="icon">🩸</span> 혈액 검사 결과</div>
+        <div style="padding:0 18px 18px;">
+          <table class="blood-table" id="blood-table">
+            <thead>
+              <tr>
+                <th>항목</th>
+                <th>수치</th>
+                <th>단위</th>
+                <th>정상범위</th>
+                <th>결과</th>
+              </tr>
+            </thead>
+            <tbody id="blood-tbody"></tbody>
+          </table>
+          <div style="margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button class="btn-ai" onclick="interpretBlood()">⚡ AI 혈액결과 해석</button>
+            <button class="btn-reset" onclick="clearBlood()">수치 초기화</button>
+          </div>
+          <div class="ai-result empty" id="blood-result" style="margin-top:14px;">혈액 검사 수치를 입력하고 AI 해석 버튼을 누르세요.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 종합소견 탭 ── -->
+    <div class="tab-panel" id="tab-summary">
+      <div class="section-card">
+        <div class="section-header"><span class="icon">📋</span> 종합소견 (판독의 작성)</div>
+        <div class="pane" style="border:none;">
+          <div class="pane-label" style="margin-bottom:10px;">전체 검진 결과에 대한 종합 소견 및 권고사항</div>
+          <textarea class="findings-textarea" id="summary-raw" style="min-height:160px;"
+            placeholder="예) Overall findings are within normal limits except mild fatty liver and superficial gastritis. Recommend lifestyle modification and follow-up in 1 year."></textarea>
+          <div style="margin-top:12px; display:flex; gap:10px;">
+            <button class="btn-ai" onclick="convertSection('summary')">⚡ AI 환자용 변환</button>
+            <button class="btn-reset" onclick="resetSection('summary')">초기화</button>
+          </div>
+        </div>
+        <div class="pane" style="border-top:1px solid var(--border);">
+          <div class="pane-label">AI 변환 결과 (환자 전달용) <span class="lang-badge" id="summary-lang-badge">한국어</span></div>
+          <div class="ai-result empty" id="summary-result">변환 결과가 여기에 나타납니다.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ NEW PATIENT MODAL ═══ -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h2>새 검진 환자 등록</h2>
+    <div class="form-row">
+      <div>
+        <label>성명 *</label>
+        <input type="text" id="m-name" placeholder="홍길동" />
+      </div>
+      <div>
+        <label>생년월일 (8자리) *</label>
+        <input type="text" id="m-birth" placeholder="19900101" maxlength="8" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>성별</label>
+        <select id="m-gender">
+          <option value="남 / M">남 / M</option>
+          <option value="여 / F">여 / F</option>
+        </select>
+      </div>
+      <div>
+        <label>검진일</label>
+        <input type="date" id="m-date" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>검진번호 (Chart No.)</label>
+        <input type="text" id="m-chart" placeholder="자동생성 가능" />
+      </div>
+      <div>
+        <label>판독의</label>
+        <input type="text" id="m-physician" placeholder="담당의 이름" />
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" onclick="closeModal()">취소</button>
+      <button class="btn-modal-ok" onclick="registerPatient()">✅ 등록</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────────────────────────────────────
+   DATA STORE  (localStorage)
+───────────────────────────────────────── */
+const STORE_KEY = 'oo_checkup_v1';
+
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { patients: [] }; }
+  catch { return { patients: [] }; }
+}
+function saveStore(s) { localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
+
+let store = loadStore();
+let currentId = null;   // active patient id
+let currentLang = 'ko'; // selected output language
+
+/* ─────────────────────────────────────────
+   PATIENT LIST
+───────────────────────────────────────── */
+function renderList(filter = '') {
+  const list = document.getElementById('patient-list');
+  list.innerHTML = '';
+
+  const filtered = store.patients.filter(p =>
+    p.name.includes(filter) || String(p.chart).includes(filter)
+  );
+
+  // group by year-month
+  const groups = {};
+  filtered.forEach(p => {
+    const key = p.date ? p.date.slice(0, 7) : '날짜 없음';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(p);
+  });
+
+  const sortedKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+  sortedKeys.forEach(key => {
+    const label = document.createElement('div');
+    label.className = 'list-month';
+    const [y, m] = key.split('-');
+    label.textContent = y ? `${y}년 ${m}월 (${groups[key].length})` : `날짜 미지정 (${groups[key].length})`;
+    list.appendChild(label);
+
+    groups[key].forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'patient-item' + (p.id === currentId ? ' active' : '');
+      const initial = p.name.slice(0,1);
+      const colors = ['#2e7dd1','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2'];
+      const color = colors[p.name.charCodeAt(0) % colors.length];
+      const done = p.done ? '<span class="badge-done">완료</span>' : '';
+      item.innerHTML = `
+        <div class="patient-avatar" style="background:${color}">${initial}</div>
+        <div class="patient-info">
+          <div class="patient-name">${p.name} ${done}</div>
+          <div class="patient-meta">${p.gender || ''} · ${p.chart || ''}</div>
+        </div>
+        <button class="btn-edit-small" onclick="event.stopPropagation(); quickEdit('${p.id}')">✏️</button>
+      `;
+      item.addEventListener('click', () => selectPatient(p.id));
+      list.appendChild(item);
+    });
+  });
+
+  // stats
+  const now = new Date().getFullYear();
+  document.getElementById('total-count').textContent = store.patients.length;
+  document.getElementById('year-count').textContent =
+    store.patients.filter(p => p.date && p.date.startsWith(String(now))).length;
+}
+
+function filterPatients() {
+  renderList(document.getElementById('search-input').value.trim());
+}
+
+/* ─────────────────────────────────────────
+   SELECT PATIENT
+───────────────────────────────────────── */
+function selectPatient(id) {
+  // save current before switching
+  if (currentId) autoSave();
+
+  currentId = id;
+  const p = store.patients.find(x => x.id === id);
+  if (!p) return;
+
+  // header
+  document.getElementById('topbar-title').textContent = `${p.name} 검진 결과`;
+  document.getElementById('ph-avatar').textContent = p.name.slice(0,1);
+  const color = ['#2e7dd1','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2'];
+  document.getElementById('ph-avatar').style.background = color[p.name.charCodeAt(0) % color.length];
+  document.getElementById('ph-name').textContent = p.name;
+  const age = p.birth ? calcAge(p.birth) : '';
+  document.getElementById('ph-meta').textContent =
+    `${age ? age + '세' : ''} · ${p.gender || ''} · ${p.date ? formatDate(p.date) + ' 검진' : ''}`;
+
+  // fields
+  document.getElementById('f-name').value      = p.name || '';
+  document.getElementById('f-birth').value     = p.birth || '';
+  document.getElementById('f-gender').value    = p.gender || '남 / M';
+  document.getElementById('f-date').value      = p.date || '';
+  document.getElementById('f-chart').value     = p.chart || '';
+  document.getElementById('f-physician').value = p.physician || '';
+
+  // findings
+  const findings = p.findings || {};
+  ['egd','colo','sono','echo','cxr','ct','summary'].forEach(k => {
+    const el = document.getElementById(k + '-raw');
+    if (el) el.value = findings[k + '_raw'] || '';
+    const res = document.getElementById(k + '-result');
+    if (res) {
+      const txt = findings[k + '_ai'] || '';
+      if (txt) { res.textContent = txt; res.className = 'ai-result'; }
+      else      { res.textContent = '변환 결과가 여기에 나타납니다.'; res.className = 'ai-result empty'; }
+    }
+  });
+
+  // blood
+  const blood = p.blood || {};
+  BLOOD_ITEMS.forEach(item => {
+    const el = document.getElementById('b-' + item.id);
+    if (el) el.value = blood[item.id] !== undefined ? blood[item.id] : '';
+    updateBloodStatus(item.id);
+  });
+  const bRes = document.getElementById('blood-result');
+  if (p.findings?.blood_ai) {
+    bRes.textContent = p.findings.blood_ai;
+    bRes.className = 'ai-result';
+  } else {
+    bRes.textContent = '혈액 검사 수치를 입력하고 AI 해석 버튼을 누르세요.';
+    bRes.className = 'ai-result empty';
+  }
+
+  renderList(document.getElementById('search-input').value);
+}
+
+/* ─────────────────────────────────────────
+   AUTO-SAVE (patient data)
+───────────────────────────────────────── */
+function autoSave() {
+  if (!currentId) return;
+  const idx = store.patients.findIndex(p => p.id === currentId);
+  if (idx === -1) return;
+
+  store.patients[idx].name      = document.getElementById('f-name').value.trim() || store.patients[idx].name;
+  store.patients[idx].birth     = document.getElementById('f-birth').value.trim();
+  store.patients[idx].gender    = document.getElementById('f-gender').value;
+  store.patients[idx].date      = document.getElementById('f-date').value;
+  store.patients[idx].chart     = document.getElementById('f-chart').value.trim();
+  store.patients[idx].physician = document.getElementById('f-physician').value.trim();
+
+  const findings = store.patients[idx].findings || {};
+  ['egd','colo','sono','echo','cxr','ct','summary'].forEach(k => {
+    const raw = document.getElementById(k + '-raw')?.value || '';
+    const res = document.getElementById(k + '-result');
+    findings[k + '_raw'] = raw;
+    if (res && !res.classList.contains('empty') && !res.classList.contains('loading'))
+      findings[k + '_ai'] = res.textContent;
+  });
+
+  // blood values
+  const blood = {};
+  BLOOD_ITEMS.forEach(item => {
+    const el = document.getElementById('b-' + item.id);
+    if (el && el.value !== '') blood[item.id] = parseFloat(el.value);
+  });
+  const bRes = document.getElementById('blood-result');
+  if (bRes && !bRes.classList.contains('empty')) findings.blood_ai = bRes.textContent;
+
+  store.patients[idx].findings = findings;
+  store.patients[idx].blood    = blood;
+  saveStore(store);
+}
+
+// auto-save on field change
+document.querySelectorAll('.field-input').forEach(el => el.addEventListener('change', autoSave));
+setInterval(autoSave, 15000);
+
+/* ─────────────────────────────────────────
+   UPDATE HEADER (live)
+───────────────────────────────────────── */
+function updateHeader() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name || !currentId) return;
+  document.getElementById('ph-name').textContent = name;
+  document.getElementById('ph-avatar').textContent = name.slice(0,1);
+  document.getElementById('topbar-title').textContent = name + ' 검진 결과';
+}
+
+/* ─────────────────────────────────────────
+   MODAL  – register / edit
+───────────────────────────────────────── */
+function openModal() {
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-birth').value = '';
+  document.getElementById('m-gender').value = '남 / M';
+  document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('m-chart').value = String(Date.now()).slice(-5);
+  document.getElementById('m-physician').value = '';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(() => document.getElementById('m-name').focus(), 100);
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+function registerPatient() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { showToast('❗ 환자 이름을 입력하세요'); return; }
+  const patient = {
+    id: 'p_' + Date.now(),
+    name,
+    birth:     document.getElementById('m-birth').value.trim(),
+    gender:    document.getElementById('m-gender').value,
+    date:      document.getElementById('m-date').value,
+    chart:     document.getElementById('m-chart').value.trim(),
+    physician: document.getElementById('m-physician').value.trim(),
+    done:      false,
+    findings:  {},
+    blood:     {}
+  };
+  store.patients.unshift(patient);
+  saveStore(store);
+  closeModal();
+  renderList();
+  selectPatient(patient.id);
+  showToast(`✅ ${name} 환자 등록 완료`);
+}
+
+function quickEdit(id) {
+  const p = store.patients.find(x => x.id === id);
+  if (!p) return;
+  const newName = prompt('환자 이름 수정:', p.name);
+  if (newName && newName.trim()) {
+    p.name = newName.trim();
+    saveStore(store);
+    renderList();
+    if (currentId === id) selectPatient(id);
+  }
+}
+function editPatient() { if (currentId) quickEdit(currentId); }
+
+function deletePatient() {
+  if (!currentId) return;
+  const p = store.patients.find(x => x.id === currentId);
+  if (!p) return;
+  if (!confirm(`"${p.name}" 환자의 모든 데이터를 삭제하시겠습니까? 되돌릴 수 없습니다.`)) return;
+  store.patients = store.patients.filter(x => x.id !== currentId);
+  saveStore(store);
+  currentId = null;
+  document.getElementById('topbar-title').textContent = '검진 결과';
+  document.getElementById('ph-name').textContent = '환자를 선택하세요';
+  document.getElementById('ph-meta').textContent = '좌측에서 환자를 선택하거나 새로 등록하세요';
+  renderList();
+  showToast('🗑 삭제 완료');
+}
+
+/* ─────────────────────────────────────────
+   TABS
+───────────────────────────────────────── */
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ─────────────────────────────────────────
+   LANGUAGE
+───────────────────────────────────────── */
+const LANG_LABELS = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語' };
+function setLang(v) {
+  currentLang = v;
+  document.querySelectorAll('[id$="-lang-badge"]').forEach(el => {
+    el.textContent = LANG_LABELS[v] || v;
+  });
+}
+
+/* ─────────────────────────────────────────
+   AI CONVERSION  – single section
+───────────────────────────────────────── */
+const SECTION_PROMPTS = {
+  egd:     '위내시경(EGD)',
+  colo:    '대장내시경(Colonoscopy)',
+  sono:    '복부 초음파(Abdominal Sono)',
+  echo:    '심장 초음파(Echocardiography)',
+  cxr:     '흉부 X-ray(CXR)',
+  ct:      'CT/MRI',
+  summary: '종합건강검진 종합소견'
+};
+
+const LANG_INSTRUCTIONS = {
+  ko: '한국어로 작성하세요.',
+  en: 'Write in English.',
+  zh: '请用中文书写。',
+  ja: '日本語で記載してください。'
+};
+
+async function convertSection(key) {
+  const rawEl   = document.getElementById(key + '-raw');
+  const resultEl = document.getElementById(key + '-result');
+  if (!rawEl || !resultEl) return;
+
+  const raw = rawEl.value.trim();
+  if (!raw) { showToast('❗ 판독문을 입력해주세요'); return; }
+
+  resultEl.className = 'ai-result loading';
+  resultEl.innerHTML = '<span class="spin-icon">⚙️</span> AI가 변환 중입니다...';
+
+  const langInstr = LANG_INSTRUCTIONS[currentLang] || LANG_INSTRUCTIONS.ko;
+  const sectionName = SECTION_PROMPTS[key] || key;
+
+  const prompt = `
+당신은 내과 전문의 판독문을 환자가 이해하기 쉬운 언어로 변환하는 의료 통역 AI입니다.
+
+[검사 종류] ${sectionName}
+
+[의사 판독문 원문]
+${raw}
+
+[지시사항]
+- ${langInstr}
+- 의학 영문 약어와 전문 용어를 알기 쉽게 풀어 설명하세요.
+- 아래 두 파트로 나눠 작성하세요:
+  ◆ 검사 소견: 발견된 내용을 2~4문장으로 명확하게 설명
+  ◆ 권고 사항: 환자가 취해야 할 행동, 주의사항, 추적 검사 필요 여부 등 2~3문장
+- 불필요한 의학 공포감을 조성하지 말되, 중요한 소견은 빠뜨리지 마세요.
+- "정상입니다" 또는 "이상이 없습니다" 같은 명확한 표현을 사용하세요.
+- 마크다운(**, #) 없이 순수 텍스트로 작성하세요.
+`.trim();
+
+  try {
+    const apiKey = localStorage.getItem('oo_api_key');
+    if (!apiKey) { showToast('❗ 좌측 하단에서 API 키를 먼저 입력하세요'); spinner && spinner.classList.remove('active'); resultEl.className = 'ai-result empty'; resultEl.textContent = '변환 결과가 여기에 나타납니다.'; return; }
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b => b.text || '').join('') || '결과를 불러올 수 없습니다.';
+    resultEl.className = 'ai-result';
+    resultEl.textContent = text;
+
+    // auto-save result
+    if (currentId) {
+      const idx = store.patients.findIndex(p => p.id === currentId);
+      if (idx !== -1) {
+        if (!store.patients[idx].findings) store.patients[idx].findings = {};
+        store.patients[idx].findings[key + '_raw'] = raw;
+        store.patients[idx].findings[key + '_ai']  = text;
+        saveStore(store);
+      }
+    }
+    showToast('✅ 변환 완료');
+  } catch (err) {
+    resultEl.className = 'ai-result empty';
+    resultEl.textContent = '오류: ' + err.message;
+    showToast('❌ 변환 실패');
+  }
+}
+
+/* 전체 AI 변환 */
+async function convertAll() {
+  const sections = ['egd','colo','sono','echo','cxr','ct','summary'];
+  for (const key of sections) {
+    const rawEl = document.getElementById(key + '-raw');
+    if (rawEl && rawEl.value.trim()) await convertSection(key);
+  }
+  if (BLOOD_ITEMS.some(item => {
+    const el = document.getElementById('b-' + item.id);
+    return el && el.value !== '';
+  })) await interpretBlood();
+}
+
+function resetSection(key) {
+  const resultEl = document.getElementById(key + '-result');
+  if (!resultEl) return;
+  resultEl.textContent = '변환 결과가 여기에 나타납니다.';
+  resultEl.className = 'ai-result empty';
+}
+
+/* ─────────────────────────────────────────
+   BLOOD TEST TABLE
+───────────────────────────────────────── */
+const BLOOD_ITEMS = [
+  { id:'wbc',  label:'백혈구 (WBC)',           unit:'×10³/μL', low:4.0,  high:10.0, dec:1 },
+  { id:'rbc',  label:'적혈구 (RBC)',           unit:'×10⁶/μL', low:3.8,  high:5.8,  dec:2 },
+  { id:'hgb',  label:'헤모글로빈 (Hgb)',       unit:'g/dL',    low:12.0, high:17.5, dec:1 },
+  { id:'hct',  label:'적혈구용적률 (Hct)',      unit:'%',       low:36.0, high:52.0, dec:1 },
+  { id:'plt',  label:'혈소판 (PLT)',           unit:'×10³/μL', low:150,  high:400,  dec:0 },
+  { id:'glu',  label:'공복혈당 (Glucose)',     unit:'mg/dL',   low:70,   high:100,  dec:0 },
+  { id:'chol', label:'총콜레스테롤 (T-Chol)',  unit:'mg/dL',   low:0,    high:200,  dec:0 },
+  { id:'hdl',  label:'HDL 콜레스테롤',         unit:'mg/dL',   low:40,   high:999,  dec:0 },
+  { id:'ldl',  label:'LDL 콜레스테롤',         unit:'mg/dL',   low:0,    high:130,  dec:0 },
+  { id:'tg',   label:'중성지방 (TG)',          unit:'mg/dL',   low:0,    high:150,  dec:0 },
+  { id:'ast',  label:'AST (GOT)',             unit:'U/L',     low:0,    high:40,   dec:0 },
+  { id:'alt',  label:'ALT (GPT)',             unit:'U/L',     low:0,    high:40,   dec:0 },
+  { id:'ggt',  label:'감마GT (GGT)',          unit:'U/L',     low:0,    high:60,   dec:0 },
+  { id:'alb',  label:'알부민 (Albumin)',       unit:'g/dL',    low:3.5,  high:5.2,  dec:1 },
+  { id:'cr',   label:'크레아티닌 (Cr)',        unit:'mg/dL',   low:0.5,  high:1.2,  dec:2 },
+  { id:'ua',   label:'요산 (Uric Acid)',      unit:'mg/dL',   low:2.5,  high:7.0,  dec:1 },
+  { id:'tsh',  label:'갑상선 (TSH)',          unit:'μIU/mL',  low:0.4,  high:4.5,  dec:2 },
+];
+
+function buildBloodTable() {
+  const tbody = document.getElementById('blood-tbody');
+  tbody.innerHTML = '';
+  BLOOD_ITEMS.forEach(item => {
+    const tr = document.createElement('tr');
+    const rangeText = item.low > 0
+      ? `${item.low} – ${item.high === 999 ? '↑ 이상' : item.high}`
+      : `< ${item.high}`;
+    tr.innerHTML = `
+      <td style="font-weight:600; color:var(--text-mid)">${item.label}</td>
+      <td><input type="number" id="b-${item.id}" step="${Math.pow(10,-item.dec)}"
+          placeholder="-" oninput="updateBloodStatus('${item.id}')" /></td>
+      <td style="color:var(--text-sub); font-size:12px">${item.unit}</td>
+      <td style="color:var(--text-sub); font-size:12px">${rangeText}</td>
+      <td><span class="status-badge status-empty" id="s-${item.id}">—</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateBloodStatus(id) {
+  const item  = BLOOD_ITEMS.find(x => x.id === id);
+  const el    = document.getElementById('b-' + id);
+  const badge = document.getElementById('s-' + id);
+  if (!item || !el || !badge) return;
+  const v = parseFloat(el.value);
+  if (isNaN(v)) { badge.className = 'status-badge status-empty'; badge.textContent = '—'; return; }
+  if (v < item.low)       { badge.className = 'status-badge status-low';     badge.textContent = '↓ 낮음'; }
+  else if (v > item.high) { badge.className = 'status-badge status-high';    badge.textContent = '↑ 높음'; }
+  else                    { badge.className = 'status-badge status-normal';  badge.textContent = '정상'; }
+}
+
+function clearBlood() {
+  BLOOD_ITEMS.forEach(item => {
+    const el = document.getElementById('b-' + item.id);
+    if (el) el.value = '';
+    updateBloodStatus(item.id);
+  });
+  const bRes = document.getElementById('blood-result');
+  bRes.textContent = '혈액 검사 수치를 입력하고 AI 해석 버튼을 누르세요.';
+  bRes.className = 'ai-result empty';
+}
+
+async function interpretBlood() {
+  const resultEl = document.getElementById('blood-result');
+  const lines = [];
+  BLOOD_ITEMS.forEach(item => {
+    const el = document.getElementById('b-' + item.id);
+    if (el && el.value !== '') lines.push(`${item.label}: ${el.value} ${item.unit}`);
+  });
+  if (!lines.length) { showToast('❗ 수치를 먼저 입력해주세요'); return; }
+
+  resultEl.className = 'ai-result loading';
+  resultEl.innerHTML = '<span class="spin-icon">⚙️</span> AI가 혈액 결과를 해석 중입니다...';
+
+  const langInstr = LANG_INSTRUCTIONS[currentLang] || LANG_INSTRUCTIONS.ko;
+  const prompt = `
+당신은 내과 전문의의 혈액 검사 결과를 환자가 이해하기 쉽게 해석해주는 AI입니다.
+
+[혈액 검사 수치]
+${lines.join('\n')}
+
+[지시사항]
+- ${langInstr}
+- 정상 범위를 벗어난 항목을 중심으로 설명하세요.
+- ◆ 주요 이상 소견, ◆ 정상 항목 요약, ◆ 권고 사항 순으로 작성하세요.
+- 각 이상 수치의 의미와 원인, 주의사항을 알기 쉽게 설명하세요.
+- 모든 수치가 정상이면 "전반적으로 정상 범위입니다"로 간결하게 작성하세요.
+- 마크다운 없이 순수 텍스트로 작성하세요.
+`.trim();
+
+  try {
+    const apiKey = localStorage.getItem('oo_api_key');
+    if (!apiKey) { showToast('❗ 좌측 하단에서 API 키를 먼저 입력하세요'); spinner && spinner.classList.remove('active'); resultEl.className = 'ai-result empty'; resultEl.textContent = '변환 결과가 여기에 나타납니다.'; return; }
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b => b.text || '').join('') || '결과 없음';
+    resultEl.className = 'ai-result';
+    resultEl.textContent = text;
+
+    if (currentId) {
+      const idx = store.patients.findIndex(p => p.id === currentId);
+      if (idx !== -1) {
+        if (!store.patients[idx].findings) store.patients[idx].findings = {};
+        store.patients[idx].findings.blood_ai = text;
+        saveStore(store);
+      }
+    }
+    showToast('✅ 혈액결과 해석 완료');
+  } catch (err) {
+    resultEl.className = 'ai-result empty';
+    resultEl.textContent = '오류: ' + err.message;
+  }
+}
+
+/* ─────────────────────────────────────────
+   PRINT
+───────────────────────────────────────── */
+function printReport() {
+  if (!currentId) { showToast('❗ 환자를 먼저 선택하세요'); return; }
+  const p = store.patients.find(x => x.id === currentId);
+  if (!p) return;
+
+  const f = p.findings || {};
+  const sections = [
+    ['위내시경 (EGD)',         f.egd_ai],
+    ['대장내시경 (Colonoscopy)',f.colo_ai],
+    ['복부 초음파',             f.sono_ai],
+    ['심장 초음파',             f.echo_ai],
+    ['흉부 X-ray',             f.cxr_ai],
+    ['CT / MRI',              f.ct_ai],
+    ['혈액 검사 해석',          f.blood_ai],
+    ['종합 소견',              f.summary_ai],
+  ].filter(([,v]) => v);
+
+  const sectionHtml = sections.map(([title, content]) => `
+    <div style="margin-bottom:24px;">
+      <div style="font-weight:700;font-size:14px;color:#1a3550;
+                  border-left:4px solid #2e7dd1;padding-left:10px;margin-bottom:8px;">${title}</div>
+      <div style="font-size:13px;line-height:1.9;white-space:pre-wrap;color:#1a2d42;">${content}</div>
+    </div>`).join('');
+
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head>
+    <meta charset="UTF-8"><title>${p.name} 검진 결과보고서 — OO병원</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap');
+      body{font-family:'Noto Sans KR',sans-serif;margin:0;padding:40px;color:#1a2d42;font-size:14px;}
+      .header{border-bottom:2px solid #1a3550;padding-bottom:18px;margin-bottom:28px;}
+      .h-title{font-size:22px;font-weight:800;color:#1a3550;}
+      .h-sub{font-size:12px;color:#7a94ad;margin-top:4px;letter-spacing:1px;}
+      .meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+        background:#f4f7fb;border-radius:10px;padding:16px 20px;margin-bottom:28px;}
+      .meta-item label{font-size:10px;font-weight:700;color:#7a94ad;letter-spacing:0.8px;display:block;}
+      .meta-item span{font-size:13.5px;font-weight:600;color:#1a2d42;}
+      @media print{body{padding:20px;}button{display:none;}}
+    </style>
+  </head><body>
+    <div class="header">
+      <div class="h-title">삼성탑내과 — 종합건강검진 결과보고서</div>
+      <div class="h-sub">COMPREHENSIVE HEALTH CHECKUP REPORT</div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><label>성명</label><span>${p.name}</span></div>
+      <div class="meta-item"><label>생년월일</label><span>${p.birth || '—'}</span></div>
+      <div class="meta-item"><label>성별</label><span>${p.gender || '—'}</span></div>
+      <div class="meta-item"><label>검진일</label><span>${p.date ? formatDate(p.date) : '—'}</span></div>
+      <div class="meta-item"><label>검진번호</label><span>${p.chart || '—'}</span></div>
+      <div class="meta-item"><label>판독의</label><span>${p.physician || '—'}</span></div>
+    </div>
+    ${sectionHtml || '<p style="color:#7a94ad;text-align:center;margin:40px 0">AI 변환된 결과가 없습니다.</p>'}
+    <div style="margin-top:40px;padding-top:16px;border-top:1px solid #e2eaf3;
+      font-size:11px;color:#7a94ad;text-align:center;">
+      본 보고서는 참고용이며, 의학적 진단을 대체하지 않습니다. — 삼성탑내과 · ${new Date().toLocaleDateString('ko-KR')} 출력
+    </div>
+    <script>window.print();<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ─────────────────────────────────────────
+   BACKUP / RESTORE
+───────────────────────────────────────── */
+function backupData() {
+  const blob = new Blob([JSON.stringify(store, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `oo_checkup_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('💾 백업 파일 다운로드 완료');
+}
+function restoreData() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data.patients) throw new Error('invalid');
+        store = data;
+        saveStore(store);
+        renderList();
+        showToast('✅ 복원 완료');
+      } catch { showToast('❌ 파일 형식 오류'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+/* ─────────────────────────────────────────
+   UTILS
+───────────────────────────────────────── */
+function calcAge(birth) {
+  if (!birth || birth.length < 8) return '';
+  const y = parseInt(birth.slice(0,4)), m = parseInt(birth.slice(4,6))-1, d = parseInt(birth.slice(6,8));
+  const now = new Date(), bDate = new Date(y,m,d);
+  let age = now.getFullYear() - bDate.getFullYear();
+  const mo = now.getMonth() - bDate.getMonth();
+  if (mo < 0 || (mo === 0 && now.getDate() < bDate.getDate())) age--;
+  return age;
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${y}. ${m}. ${d}.`;
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+
+  /* ─── API KEY ─── */
+
+
+
+  /* ─── API KEY ─── */
+  function saveApiKey() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) { showToast('❗ API 키를 입력하세요'); return; }
+    if (!key.startsWith('sk-ant-')) { showToast('❗ 올바른 API 키 형식이 아닙니다'); return; }
+    localStorage.setItem('oo_api_key', key);
+    updateApiKeyStatus();
+    document.getElementById('api-key-input').value = '';
+    showToast('✅ API 키 저장 완료');
+  }
+  function updateApiKeyStatus() {
+    const key = localStorage.getItem('oo_api_key');
+    const el = document.getElementById('api-key-status');
+    if (!el) return;
+    if (key) {
+      el.textContent = '✅ 설정됨: ...' + key.slice(-6);
+      el.style.color = '#4ade80';
+    } else {
+      el.textContent = '⚠️ 미설정 — AI변환 사용불가';
+      el.style.color = 'rgba(255,200,100,0.8)';
+    }
+  }
+
+buildBloodTable();
+document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+renderList();
+
+// select first patient if exists
+if (store.patients.length > 0) selectPatient(store.patients[0].id);
+  updateApiKeyStatus();
+</script>
+</body>
+</html>
